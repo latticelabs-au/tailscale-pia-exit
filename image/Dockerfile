@@ -14,6 +14,12 @@ FROM tailscale/tailscale:stable AS tailscale
 
 FROM thrnz/docker-wireguard-pia:latest
 
+# The base image is rebuilt upstream on its own schedule and can lag behind
+# Alpine security fixes. Upgrading its packages here (same Alpine branch, no
+# new packages) lets the weekly rebuild pick those fixes up as soon as Alpine
+# ships them.
+RUN apk upgrade --no-cache
+
 COPY --from=tailscale /usr/local/bin/tailscaled /usr/local/bin/tailscaled
 COPY --from=tailscale /usr/local/bin/tailscale /usr/local/bin/tailscale
 
