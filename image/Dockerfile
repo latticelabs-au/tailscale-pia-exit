@@ -14,6 +14,15 @@ FROM tailscale/tailscale:stable AS tailscale
 
 FROM thrnz/docker-wireguard-pia:latest
 
+# The base image is rebuilt upstream on its own schedule and can lag behind
+# Alpine security fixes, so upgrade its packages here (same Alpine branch, no
+# new packages). wireguard-tools is held back: the base image patches
+# /usr/bin/wg-quick after installing it (so it works without --privileged),
+# and upgrading the package would silently replace the patched script. The
+# grep fails the build instead of publishing an image without that patch.
+RUN apk upgrade --no-cache --ignore wireguard-tools wireguard-tools-wg wireguard-tools-wg-quick && \
+    grep -q ALLOW_MISSING_IPTABLES_RULES /usr/bin/wg-quick
+
 COPY --from=tailscale /usr/local/bin/tailscaled /usr/local/bin/tailscaled
 COPY --from=tailscale /usr/local/bin/tailscale /usr/local/bin/tailscale
 
