@@ -157,7 +157,10 @@ Because there is only one container, the firewall holes are punched with the
 same iptables binary the kill switch uses, so the legacy-vs-nftables backend
 mismatch (see below) cannot occur by construction. Built for amd64 + arm64 by
 [the publish workflow](../.github/workflows/publish.yml), rebuilt weekly to
-pick up upstream updates.
+pick up upstream updates. The Tailscale binaries come from the version that
+Tailscale's stable channel names at build time
+(`https://pkgs.tailscale.com/stable/?mode=json`), not from Docker Hub's
+floating `stable` tag, which has lagged behind it.
 
 ## Firewall gotchas this repo absorbs for you
 
