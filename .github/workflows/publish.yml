@@ -22,6 +22,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # Tailscale's own stable channel picks the Tailscale version, because
+      # Docker Hub's floating `stable` tag has lagged it (see image/Dockerfile).
+      # An unreadable or unexpected answer fails the run instead of publishing.
+      - id: tailscale
+        name: Resolve Tailscale's stable container version
+        run: |
+          v=$(curl -fsSL --retry 3 'https://pkgs.tailscale.com/stable/?mode=json' | jq -r .ContainersVersion)
+          if ! printf '%s' "$v" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::unexpected ContainersVersion from pkgs.tailscale.com: '$v'"
+            exit 1
+          fi
+          echo "Tailscale stable: $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
       - uses: docker/setup-qemu-action@v3
 
       - uses: docker/setup-buildx-action@v3
@@ -44,6 +58,8 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: image
+          build-args: |
+            TS_VERSION=${{ steps.tailscale.outputs.version }}
           platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}

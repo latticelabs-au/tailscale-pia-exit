@@ -10,7 +10,15 @@
 # are punched with the SAME iptables binary the kill switch uses - the whole
 # class of legacy-vs-nftables backend mismatch bugs is gone by construction.
 
-FROM tailscale/tailscale:stable AS tailscale
+# Tailscale by version tag. Docker Hub's floating `stable` tag stopped
+# following Tailscale's stable releases at 1.104.7 (12 Nov 2026) while 1.106.x
+# became stable, so weekly rebuilds kept shipping binaries with known CVEs.
+# The publish workflow passes TS_VERSION: the container version Tailscale's
+# stable channel names (ContainersVersion at
+# https://pkgs.tailscale.com/stable/?mode=json), so every rebuild follows
+# stable patches and new stable lines. The default is only for local builds.
+ARG TS_VERSION=1.106
+FROM tailscale/tailscale:v${TS_VERSION} AS tailscale
 
 FROM thrnz/docker-wireguard-pia:latest
 
